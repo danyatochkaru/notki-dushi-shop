@@ -15,10 +15,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ru" className={onest.variable}>
       <body className="bg-surface font-sans text-ink antialiased">
         <header className="border-b border-line">
-          <div className="mx-auto flex min-h-15 max-w-360 flex-wrap items-center justify-between gap-x-1.5 gap-y-0 px-4 sm:gap-x-4 sm:px-8 lg:px-11">
+          <div className="mx-auto grid min-h-15 max-w-360 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 px-4 min-[420px]:grid-cols-[minmax(0,1fr)_auto_auto] min-[420px]:gap-x-4 sm:px-8 md:grid-cols-[minmax(0,1fr)_auto] lg:px-11">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 font-display text-xl tracking-tight sm:text-2xl"
+              className="col-start-1 row-start-1 inline-flex items-center gap-2.5 justify-self-start font-display text-xl tracking-tight sm:text-2xl"
             >
               <span className="text-brand">
                 <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden="true">
@@ -32,15 +32,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </span>
               Нотки души
             </Link>
-            <div className="flex items-center gap-3">
+            <div className="col-start-2 row-start-1">
               <CartBadge />
-              <Link
-                href="/#models"
-                className="inline-flex min-h-11 max-w-24 items-center py-3 text-xs font-medium hover:text-brand sm:text-sm md:hidden"
-              >
-                К списку шкатулок
-              </Link>
             </div>
+            <Link
+              href="/#models"
+              className="col-start-1 row-start-2 inline-flex min-h-11 items-center justify-self-start py-3 text-xs font-medium hover:text-brand sm:text-sm min-[420px]:col-start-3 min-[420px]:row-start-1 md:hidden"
+            >
+              К списку шкатулок
+            </Link>
           </div>
         </header>
         <main>{children}</main>
