@@ -63,15 +63,13 @@ export default async function ProductPage({ params }: PageProps<'/product/[slug]
         </div>
 
         <div className="min-w-0 md:col-start-2 md:row-start-2">
-          <p className="mb-4 flex flex-wrap items-baseline gap-x-3 border-t border-line pt-4 tabular-nums">
-            <span className="text-2xl font-semibold">
-              {product.price.toLocaleString('ru-RU')} ₽
-            </span>
-            {product.oldPrice !== undefined && (
-              <del className="text-sm text-muted">{product.oldPrice.toLocaleString('ru-RU')} ₽</del>
-            )}
-          </p>
-          <ProductOptions key={product.id} id={product.id} melody={product.melody} />
+          <ProductOptions
+            key={product.id}
+            id={product.id}
+            melody={product.melody}
+            price={product.price}
+            oldPrice={product.oldPrice}
+          />
         </div>
       </div>
     </article>

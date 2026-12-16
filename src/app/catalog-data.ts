@@ -13,8 +13,10 @@ export type Product = {
   image: string
 }
 
+export const defaultProductSize = 'standard'
+
 export const productSizes: { id: string; label: string }[] = [
-  { id: 'standard', label: 'Стандартная' },
+  { id: defaultProductSize, label: 'Стандартная' },
   { id: 'compact', label: 'Компактная' },
 ]
 
@@ -24,6 +26,11 @@ export const categories: { id: Category; label: string }[] = [
   { id: 'glass', label: 'Стеклянные' },
   { id: 'vintage', label: 'Винтажные' },
 ]
+
+export function getPriceInKopecks(price: number, size: string | null): number {
+  if (size === 'compact') return Math.round(price * 90)
+  return Math.round(price * 100)
+}
 
 export const products: Product[] = [
   {

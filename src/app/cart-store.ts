@@ -2,11 +2,11 @@
 
 import { create } from 'zustand'
 import { type PersistStorage, persist } from 'zustand/middleware'
-import { products } from './catalog-data'
+import { defaultProductSize, getPriceInKopecks, products } from './catalog-data'
 
 export type CartItem = {
   productId: string
-  size: string | null
+  size: string
   qty: number
 }
 
@@ -21,9 +21,10 @@ type CartState = {
   removeItem: (productId: string, size: string | null) => void
   applyPromoCode: (input: string) => boolean
   removePromoCode: () => void
+  clearCart: () => void
 }
 
-const priceById = new Map(products.map((product) => [product.id, Math.round(product.price * 100)]))
+const priceById = new Map(products.map((product) => [product.id, product.price]))
 
 export function getCartTotals(state: Pick<CartState, 'items' | 'promoCode'>): {
   subtotal: number
@@ -31,7 +32,8 @@ export function getCartTotals(state: Pick<CartState, 'items' | 'promoCode'>): {
   total: number
 } {
   const subtotal = state.items.reduce((sum, item) => {
-    const priceInKopecks = priceById.get(item.productId) ?? 0
+    const basePrice = priceById.get(item.productId) ?? 0
+    const priceInKopecks = getPriceInKopecks(basePrice, item.size)
     return sum + priceInKopecks * item.qty
   }, 0)
 
@@ -76,22 +78,26 @@ const jsonStorage: PersistStorage<Pick<CartState, 'items' | 'promoCode'>> = {
 function sanitizeItems(value: unknown): CartItem[] {
   if (!Array.isArray(value)) return []
 
-  return value.flatMap((item) => {
-    if (typeof item !== 'object' || item === null) return []
+  const seen = new Map<string, CartItem>()
+
+  for (const item of value) {
+    if (typeof item !== 'object' || item === null) continue
     const record = item as Record<string, unknown>
     const { productId, size, qty } = record
 
-    if (typeof productId !== 'string' || !priceById.has(productId)) return []
-    if (typeof qty !== 'number' || !Number.isSafeInteger(qty) || qty < 1) return []
+    if (typeof productId !== 'string' || !priceById.has(productId)) continue
+    if (typeof qty !== 'number' || !Number.isSafeInteger(qty) || qty < 1) continue
 
-    return [
-      {
-        productId,
-        size: typeof size === 'string' ? size : null,
-        qty,
-      },
-    ]
-  })
+    const canonicalSize = typeof size === 'string' ? size : defaultProductSize
+    const key = JSON.stringify([productId, canonicalSize])
+
+    const nextQty = (seen.get(key)?.qty ?? 0) + qty
+    if (!Number.isSafeInteger(nextQty)) continue
+
+    seen.set(key, { productId, size: canonicalSize, qty: nextQty })
+  }
+
+  return [...seen.values()]
 }
 
 export const useCartStore = create<CartState>()(
@@ -99,13 +105,14 @@ export const useCartStore = create<CartState>()(
     (set) => ({
       items: [],
       promoCode: null,
-      addItem: (productId, size = null, qty = 1) =>
+      addItem: (productId, size, qty = 1) =>
         set((state) => {
           if (!priceById.has(productId)) return state
           if (!Number.isSafeInteger(qty) || qty < 1) return state
 
+          const canonicalSize = size ?? defaultProductSize
           const existing = state.items.find(
-            (item) => item.productId === productId && item.size === size
+            (item) => item.productId === productId && item.size === canonicalSize
           )
 
           if (existing) {
@@ -120,13 +127,14 @@ export const useCartStore = create<CartState>()(
           }
 
           return {
-            items: [...state.items, { productId, size, qty }],
+            items: [...state.items, { productId, size: canonicalSize, qty }],
           }
         }),
       changeQuantity: (productId, size, delta) =>
         set((state) => {
+          const canonicalSize = size ?? defaultProductSize
           const existing = state.items.find(
-            (item) => item.productId === productId && item.size === size
+            (item) => item.productId === productId && item.size === canonicalSize
           )
           if (!existing) return state
 
@@ -140,11 +148,14 @@ export const useCartStore = create<CartState>()(
           }
         }),
       removeItem: (productId, size) =>
-        set((state) => ({
-          items: state.items.filter(
-            (item) => !(item.productId === productId && item.size === size)
-          ),
-        })),
+        set((state) => {
+          const canonicalSize = size ?? defaultProductSize
+          return {
+            items: state.items.filter(
+              (item) => !(item.productId === productId && item.size === canonicalSize)
+            ),
+          }
+        }),
       applyPromoCode: (input) => {
         const normalized = input.trim().toUpperCase()
         if (normalized !== promoCodeValue) return false
@@ -152,6 +163,7 @@ export const useCartStore = create<CartState>()(
         return true
       },
       removePromoCode: () => set({ promoCode: null }),
+      clearCart: () => set({ items: [], promoCode: null }),
     }),
     {
       name: 'notki-dushi-cart',

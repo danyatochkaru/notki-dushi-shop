@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useCartStore } from './cart-store'
-import { categories, type Product } from './catalog-data'
+import { categories, defaultProductSize, type Product } from './catalog-data'
 import { PlaybackIcon } from './PlaybackIcon'
 
 const imagePositions: Record<string, string> = {
@@ -24,7 +24,8 @@ export function ProductPreview({ product, isPlaying, onToggle }: Props) {
   const addItem = useCartStore((state) => state.addItem)
   const qty = useCartStore(
     (state) =>
-      state.items.find((item) => item.productId === product.id && item.size === null)?.qty ?? 0
+      state.items.find((item) => item.productId === product.id && item.size === defaultProductSize)
+        ?.qty ?? 0
   )
 
   return (

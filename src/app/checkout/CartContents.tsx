@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
 import { getCartTotals, promoCodeValue, promoPercent, useCartStore } from '../cart-store'
-import { productSizes, products } from '../catalog-data'
+import { getPriceInKopecks, productSizes, products } from '../catalog-data'
 
 function formatPrice(cents: number): string {
   const rubles = cents / 100
@@ -28,6 +28,7 @@ export function CartContents() {
   const removeItem = useCartStore((state) => state.removeItem)
   const applyPromoCode = useCartStore((state) => state.applyPromoCode)
   const removePromoCode = useCartStore((state) => state.removePromoCode)
+  const clearCart = useCartStore((state) => state.clearCart)
 
   const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
@@ -64,25 +65,35 @@ export function CartContents() {
   return (
     <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-12">
       <section aria-labelledby="cart-items-title">
-        <h2 id="cart-items-title" className="sr-only">
-          Список товаров
-        </h2>
-        <ul className="border-t border-line">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <h2 id="cart-items-title" className="font-display text-lg tracking-tight">
+            Товары
+          </h2>
+          <button
+            type="button"
+            onClick={() => {
+              clearCart()
+              setPromoInput('')
+              setPromoError('')
+            }}
+            className="inline-flex min-h-11 items-center text-sm text-brand hover:underline"
+          >
+            Очистить корзину
+          </button>
+        </div>
+        <ul>
           {items.map((item) => {
             const product = products.find((p) => p.id === item.productId)
             if (!product) return null
 
-            const sizeLabel =
-              item.size === null
-                ? 'Без выбора размера'
-                : (productSizes.find((s) => s.id === item.size)?.label ?? item.size)
+            const sizeLabel = productSizes.find((s) => s.id === item.size)?.label ?? item.size
 
-            const lineTotal = Math.round(product.price * 100) * item.qty
-            const unitPrice = Math.round(product.price * 100)
+            const unitPrice = getPriceInKopecks(product.price, item.size)
+            const lineTotal = unitPrice * item.qty
 
             return (
               <li
-                key={`${item.productId}-${item.size ?? 'no-size'}`}
+                key={`${item.productId}-${item.size}`}
                 className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 border-b border-line py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-4"
               >
                 <span className="col-start-1 row-start-1 block size-16 overflow-hidden">

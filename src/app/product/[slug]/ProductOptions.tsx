@@ -2,15 +2,25 @@
 
 import { useState } from 'react'
 import { useCartStore } from '../../cart-store'
-import { productSizes } from '../../catalog-data'
+import { defaultProductSize, getPriceInKopecks, productSizes } from '../../catalog-data'
 import { PlaybackIcon } from '../../PlaybackIcon'
 import { useMelodyPlayer } from '../../useMelodyPlayer'
 
 const quantityButtonClass =
   'grid size-11 place-items-center text-xl text-brand hover:bg-plate disabled:text-muted disabled:opacity-50 disabled:hover:bg-transparent'
 
-export function ProductOptions({ id, melody }: { id: string; melody: number[] }) {
-  const [size, setSize] = useState('standard')
+export function ProductOptions({
+  id,
+  melody,
+  price,
+  oldPrice,
+}: {
+  id: string
+  melody: number[]
+  price: number
+  oldPrice?: number
+}) {
+  const [size, setSize] = useState<string>(defaultProductSize)
   const [qty, setQty] = useState(1)
   const addItem = useCartStore((state) => state.addItem)
   const inCart = useCartStore(
@@ -19,8 +29,23 @@ export function ProductOptions({ id, melody }: { id: string; melody: number[] })
   const { playingId, toggle } = useMelodyPlayer()
   const isPlaying = playingId === id
 
+  const currentPrice = getPriceInKopecks(price, size) / 100
+  const currentOldPrice =
+    oldPrice !== undefined ? getPriceInKopecks(oldPrice, size) / 100 : undefined
+
   return (
     <>
+      <p
+        role="status"
+        aria-live="polite"
+        className="mb-4 flex flex-wrap items-baseline gap-x-3 border-t border-line pt-4 tabular-nums"
+      >
+        <span className="text-2xl font-semibold">{currentPrice.toLocaleString('ru-RU')} ₽</span>
+        {currentOldPrice !== undefined && (
+          <del className="text-sm text-muted">{currentOldPrice.toLocaleString('ru-RU')} ₽</del>
+        )}
+      </p>
+
       <button
         type="button"
         onClick={() => toggle({ id, melody })}
