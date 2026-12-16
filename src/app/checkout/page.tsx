@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { CartContents } from './CartContents'
 
 export const metadata: Metadata = {
-  title: 'Корзина — Нотки души',
-  description: 'Корзина музыкальных шкатулок. Изменение количества, удаление, промокод.',
+  title: 'Корзина и оформление заказа — Нотки души',
+  description: 'Корзина музыкальных шкатулок, выбор доставки и оформление заказа.',
 }
 
 export default function CheckoutPage() {
@@ -24,7 +24,7 @@ export default function CheckoutPage() {
         id="checkout-title"
         className="mb-5 font-display text-[clamp(2.15rem,6.6vw,5.8rem)] leading-[0.98] tracking-[-0.06em] sm:mb-8"
       >
-        Корзина
+        Корзина и оформление
       </h1>
 
       <CartContents />

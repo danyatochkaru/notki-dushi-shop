@@ -2,9 +2,10 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { getCartTotals, promoCodeValue, promoPercent, useCartStore } from '../cart-store'
 import { getPriceInKopecks, productSizes, products } from '../catalog-data'
+import { CheckoutForm } from './CheckoutForm'
 
 function formatPrice(cents: number): string {
   const rubles = cents / 100
@@ -19,9 +20,20 @@ const subscribe = () => () => {}
 const getSnapshot = () => true
 const getServerSnapshot = () => false
 
+function generateOrderNumber(): string {
+  const array = new Uint8Array(4)
+  crypto.getRandomValues(array)
+  return Array.from(array, (byte) => byte.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()
+}
+
 export function CartContents() {
   const [promoInput, setPromoInput] = useState('')
   const [promoError, setPromoError] = useState('')
+  const [orderNumber, setOrderNumber] = useState<string | null>(null)
+  const successHeadingRef = useRef<HTMLHeadingElement>(null)
+
   const items = useCartStore((state) => state.items)
   const promoCode = useCartStore((state) => state.promoCode)
   const changeQuantity = useCartStore((state) => state.changeQuantity)
@@ -34,6 +46,12 @@ export function CartContents() {
 
   const totals = getCartTotals({ items, promoCode })
   const hasDiscount = promoCode === promoCodeValue && totals.discount > 0
+
+  useEffect(() => {
+    if (orderNumber && successHeadingRef.current) {
+      successHeadingRef.current.focus()
+    }
+  }, [orderNumber])
 
   function handleApplyPromo(e: React.FormEvent) {
     e.preventDefault()
@@ -50,8 +68,37 @@ export function CartContents() {
     setPromoInput('')
   }
 
+  function handleOrder() {
+    const { items } = useCartStore.getState()
+    if (items.length === 0) return
+    const newOrderNumber = generateOrderNumber()
+    setOrderNumber(newOrderNumber)
+    clearCart()
+  }
+
   if (!mounted) {
     return <p className="text-muted">Загружаем корзину…</p>
+  }
+
+  if (orderNumber) {
+    return (
+      <div className="border-t border-line py-8">
+        <h2
+          ref={successHeadingRef}
+          tabIndex={-1}
+          className="font-display text-xl tracking-tight outline-none"
+        >
+          Заказ №{orderNumber} принят
+        </h2>
+        <p className="mt-2 text-sm text-muted">Это демонстрационный заказ. Данные не отправлены.</p>
+        <Link
+          href="/#models"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brand hover:underline"
+        >
+          <span aria-hidden="true">←</span> К списку шкатулок
+        </Link>
+      </div>
+    )
   }
 
   if (items.length === 0) {
@@ -157,7 +204,7 @@ export function CartContents() {
 
       <section aria-labelledby="cart-summary-title" className="self-start bg-plate p-5">
         <h2 id="cart-summary-title" className="font-display text-xl tracking-tight">
-          Итого
+          Ваш заказ
         </h2>
 
         <dl className="mt-4 space-y-2 text-sm">
@@ -172,7 +219,7 @@ export function CartContents() {
             </div>
           )}
           <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
-            <dt>Итого</dt>
+            <dt>Сумма за товары</dt>
             <dd className="tabular-nums">
               <span role="status">{formatPrice(totals.total)}</span>
             </dd>
@@ -224,6 +271,8 @@ export function CartContents() {
             </div>
           )}
         </div>
+
+        <CheckoutForm cartTotal={totals.total} formatPrice={formatPrice} onOrder={handleOrder} />
       </section>
     </div>
   )
