@@ -1,4 +1,8 @@
+import { Onest } from 'next/font/google'
+import Link from 'next/link'
 import './globals.css'
+
+const onest = Onest({ subsets: ['cyrillic', 'latin'], variable: '--font-onest' })
 
 export const metadata = {
   title: 'Нотки души — музыкальные шкатулки',
@@ -7,14 +11,32 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru">
-      <body className="bg-stone-50 text-stone-900 antialiased">
-        <header className="border-b border-stone-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <h1 className="font-serif text-3xl font-semibold tracking-tight text-stone-900">
+    <html lang="ru" className={onest.variable}>
+      <body className="bg-surface font-sans text-ink antialiased">
+        <header className="border-b border-line">
+          <div className="mx-auto flex min-h-15 max-w-360 items-center justify-between gap-2 px-5 sm:gap-4 sm:px-8 lg:px-11">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 font-display text-xl tracking-tight sm:text-2xl"
+            >
+              <span className="text-brand">
+                <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden="true">
+                  <path
+                    d="M5 9v6m4-9v12m6-14v16m4-11v6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
               Нотки души
-            </h1>
-            <p className="mt-1 text-sm text-stone-600">Музыкальная мастерская</p>
+            </Link>
+            <Link
+              href="/#models"
+              className="inline-flex min-h-11 items-center py-3 text-xs font-medium hover:text-brand sm:text-sm md:hidden"
+            >
+              К списку шкатулок
+            </Link>
           </div>
         </header>
         <main>{children}</main>
