@@ -2,8 +2,14 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { getCartTotals, promoCodeValue, promoPercent, useCartStore } from '../cart-store'
+import { useEffect, useRef, useState } from 'react'
+import {
+  getCartTotals,
+  promoCodeValue,
+  promoPercent,
+  useCartHydrated,
+  useCartStore,
+} from '../cart-store'
 import { getPriceInKopecks, productSizes, products } from '../catalog-data'
 import { CheckoutForm } from './CheckoutForm'
 
@@ -14,11 +20,6 @@ function formatPrice(cents: number): string {
   })
   return `${formatted} ₽`
 }
-
-const subscribe = () => () => {}
-
-const getSnapshot = () => true
-const getServerSnapshot = () => false
 
 function generateOrderNumber(): string {
   const array = new Uint8Array(4)
@@ -42,7 +43,7 @@ export function CartContents() {
   const removePromoCode = useCartStore((state) => state.removePromoCode)
   const clearCart = useCartStore((state) => state.clearCart)
 
-  const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  const hydrated = useCartHydrated()
 
   const totals = getCartTotals({ items, promoCode })
   const hasDiscount = promoCode === promoCodeValue && totals.discount > 0
@@ -76,7 +77,7 @@ export function CartContents() {
     clearCart()
   }
 
-  if (!mounted) {
+  if (!hydrated) {
     return <p className="text-muted">Загружаем корзину…</p>
   }
 
@@ -105,6 +106,12 @@ export function CartContents() {
     return (
       <div className="border-t border-line py-8">
         <p className="text-lg text-muted">Ваша корзина пуста.</p>
+        <Link
+          href="/#models"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brand hover:underline"
+        >
+          <span aria-hidden="true">←</span> В каталог
+        </Link>
       </div>
     )
   }

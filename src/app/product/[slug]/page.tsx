@@ -19,7 +19,24 @@ export async function generateMetadata({
   params,
 }: PageProps<'/product/[slug]'>): Promise<Metadata> {
   const product = getProduct((await params).slug)
-  return { title: `${product.name} — Нотки души`, description: product.description }
+  const title = `${product.name} — Нотки души`
+  const { description } = product
+  const images = [{ url: product.image, alt: `Фото: ${product.name}` }]
+
+  return {
+    title,
+    description,
+    openGraph: {
+      type: 'website',
+      locale: 'ru_RU',
+      siteName: 'Нотки души',
+      url: `/product/${product.slug}`,
+      title,
+      description,
+      images,
+    },
+    twitter: { card: 'summary_large_image', title, description, images },
+  }
 }
 
 export default async function ProductPage({ params }: PageProps<'/product/[slug]'>) {

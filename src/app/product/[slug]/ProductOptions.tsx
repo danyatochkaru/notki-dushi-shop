@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useCartStore } from '../../cart-store'
+import { useCartHydrated, useCartStore } from '../../cart-store'
 import { defaultProductSize, getPriceInKopecks, productSizes } from '../../catalog-data'
 import { PlaybackIcon } from '../../PlaybackIcon'
 import { useMelodyPlayer } from '../../useMelodyPlayer'
@@ -22,6 +22,7 @@ export function ProductOptions({
 }) {
   const [size, setSize] = useState<string>(defaultProductSize)
   const [qty, setQty] = useState(1)
+  const hydrated = useCartHydrated()
   const addItem = useCartStore((state) => state.addItem)
   const inCart = useCartStore(
     (state) => state.items.find((item) => item.productId === id && item.size === size)?.qty ?? 0
@@ -104,6 +105,7 @@ export function ProductOptions({
       <button
         type="button"
         onClick={() => addItem(id, size, qty)}
+        disabled={!hydrated}
         className="mt-4 min-h-13 w-full max-w-sm bg-brand px-5 text-sm font-semibold text-white hover:bg-brand/90 active:bg-brand/80"
       >
         В корзину

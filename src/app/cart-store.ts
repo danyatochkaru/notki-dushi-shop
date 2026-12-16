@@ -1,5 +1,6 @@
 'use client'
 
+import { useSyncExternalStore } from 'react'
 import { create } from 'zustand'
 import { type PersistStorage, persist } from 'zustand/middleware'
 import { defaultProductSize, getPriceInKopecks, products } from './catalog-data'
@@ -168,6 +169,7 @@ export const useCartStore = create<CartState>()(
     {
       name: 'notki-dushi-cart',
       storage: jsonStorage,
+      skipHydration: true,
       partialize: (state) => ({ items: state.items, promoCode: state.promoCode }),
       merge: (persisted, current) => {
         const data = (persisted ?? {}) as { items?: unknown; promoCode?: unknown }
@@ -179,3 +181,13 @@ export const useCartStore = create<CartState>()(
     }
   )
 )
+
+const getServerSnapshot = () => false
+
+export function useCartHydrated(): boolean {
+  return useSyncExternalStore(
+    useCartStore.persist.onFinishHydration,
+    useCartStore.persist.hasHydrated,
+    getServerSnapshot
+  )
+}

@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useCartStore } from './cart-store'
+import { useCartHydrated, useCartStore } from './cart-store'
 import { categories, defaultProductSize, type Product } from './catalog-data'
 import { PlaybackIcon } from './PlaybackIcon'
 
@@ -21,6 +21,7 @@ type Props = {
 export function ProductPreview({ product, isPlaying, onToggle }: Props) {
   const category = categories.find(({ id }) => id === product.category)
   const isStudioPhoto = product.id === '2' || product.id === '5'
+  const hydrated = useCartHydrated()
   const addItem = useCartStore((state) => state.addItem)
   const qty = useCartStore(
     (state) =>
@@ -86,6 +87,7 @@ export function ProductPreview({ product, isPlaying, onToggle }: Props) {
         <button
           type="button"
           onClick={() => addItem(product.id)}
+          disabled={!hydrated}
           className="min-h-13 w-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand/90 active:bg-brand/80 sm:w-auto sm:min-w-40"
           aria-label={`В корзину: ${product.name}`}
         >

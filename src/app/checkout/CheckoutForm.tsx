@@ -13,7 +13,12 @@ export function CheckoutForm({ cartTotal, formatPrice, onOrder }: CheckoutFormPr
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
-  const [errors, setErrors] = useState<{ name?: string; phone?: string; address?: string }>({})
+  const [errors, setErrors] = useState<{
+    name?: string
+    phone?: string
+    delivery?: string
+    address?: string
+  }>({})
 
   const deliveryCost = delivery === 'courier' ? COURIER_FEE : 0
   const grandTotal = cartTotal + deliveryCost
@@ -41,15 +46,23 @@ export function CheckoutForm({ cartTotal, formatPrice, onOrder }: CheckoutFormPr
 
     const nameError = validateName(name)
     const phoneError = validatePhone(phone)
+    const deliveryError = delivery === '' ? 'Выберите способ доставки' : undefined
     const addressError = delivery === 'courier' ? validateAddress(address) : undefined
 
-    if (nameError || phoneError || addressError) {
+    if (nameError || phoneError || deliveryError || addressError) {
       setErrors({
         name: nameError,
         phone: phoneError,
+        delivery: deliveryError,
         address: addressError,
       })
-      const firstInvalidField = nameError ? '#name' : phoneError ? '#phone' : '#address'
+      const firstInvalidField = nameError
+        ? '#name'
+        : phoneError
+          ? '#phone'
+          : deliveryError
+            ? 'input[name="delivery"]'
+            : '#address'
       e.currentTarget.querySelector<HTMLInputElement>(firstInvalidField)?.focus()
       return
     }
@@ -58,7 +71,7 @@ export function CheckoutForm({ cartTotal, formatPrice, onOrder }: CheckoutFormPr
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5 border-t border-line pt-4">
+    <form onSubmit={handleSubmit} noValidate className="mt-5 border-t border-line pt-4">
       <h3 className="font-display text-lg tracking-tight">Оформление заказа</h3>
 
       <div className="mt-4">
@@ -113,7 +126,11 @@ export function CheckoutForm({ cartTotal, formatPrice, onOrder }: CheckoutFormPr
         )}
       </div>
 
-      <fieldset className="mt-4">
+      <fieldset
+        className="mt-4"
+        aria-invalid={errors.delivery ? true : undefined}
+        aria-describedby={errors.delivery ? 'delivery-error' : undefined}
+      >
         <legend className="text-sm font-medium">
           Способ доставки <span className="text-brand">*</span>
         </legend>
@@ -125,7 +142,10 @@ export function CheckoutForm({ cartTotal, formatPrice, onOrder }: CheckoutFormPr
               value="pickup"
               required
               checked={delivery === 'pickup'}
-              onChange={() => setDelivery('pickup')}
+              onChange={() => {
+                setDelivery('pickup')
+                setErrors((prev) => ({ ...prev, delivery: undefined }))
+              }}
               className="size-4"
             />
             <span>Самовывоз (бесплатно)</span>
@@ -137,12 +157,20 @@ export function CheckoutForm({ cartTotal, formatPrice, onOrder }: CheckoutFormPr
               value="courier"
               required
               checked={delivery === 'courier'}
-              onChange={() => setDelivery('courier')}
+              onChange={() => {
+                setDelivery('courier')
+                setErrors((prev) => ({ ...prev, delivery: undefined }))
+              }}
               className="size-4"
             />
             <span>Курьер (+{formatPrice(COURIER_FEE)})</span>
           </label>
         </div>
+        {errors.delivery && (
+          <p id="delivery-error" role="alert" className="mt-1 text-sm text-brand">
+            {errors.delivery}
+          </p>
+        )}
       </fieldset>
 
       {delivery === 'courier' && (
