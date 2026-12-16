@@ -13,6 +13,11 @@ export type Product = {
   image: string
 }
 
+export const productSizes: { id: string; label: string }[] = [
+  { id: 'standard', label: 'Стандартная' },
+  { id: 'compact', label: 'Компактная' },
+]
+
 export const categories: { id: Category; label: string }[] = [
   { id: 'wooden', label: 'Деревянные' },
   { id: 'metal', label: 'Металлические' },

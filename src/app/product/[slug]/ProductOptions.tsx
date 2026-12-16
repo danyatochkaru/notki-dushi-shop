@@ -2,13 +2,9 @@
 
 import { useState } from 'react'
 import { useCartStore } from '../../cart-store'
+import { productSizes } from '../../catalog-data'
 import { PlaybackIcon } from '../../PlaybackIcon'
 import { useMelodyPlayer } from '../../useMelodyPlayer'
-
-const sizes = [
-  { id: 'standard', label: 'Стандартная' },
-  { id: 'compact', label: 'Компактная' },
-]
 
 const quantityButtonClass =
   'grid size-11 place-items-center text-xl text-brand hover:bg-plate disabled:text-muted disabled:opacity-50 disabled:hover:bg-transparent'
@@ -38,7 +34,7 @@ export function ProductOptions({ id, melody }: { id: string; melody: number[] })
       <fieldset className="mt-5">
         <legend className="mb-2 text-sm font-medium">Размер</legend>
         <div className="flex flex-wrap gap-2">
-          {sizes.map((option) => (
+          {productSizes.map((option) => (
             <label key={option.id} className="cursor-pointer">
               <input
                 type="radio"
