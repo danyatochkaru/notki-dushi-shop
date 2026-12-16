@@ -8,27 +8,45 @@ import { ProductPreview } from './ProductPreview'
 import { useMelodyPlayer } from './useMelodyPlayer'
 
 const initialProductId = products.find((product) => product.soundId === 'forest-song')?.id
+const pageSize = 10
+
+function filterByCategory(category: Category | null) {
+  return category === null ? products : products.filter((product) => product.category === category)
+}
 
 export function CatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
   const [selectedProductId, setSelectedProductId] = useState(initialProductId)
+  const [page, setPage] = useState(1)
   const { playingId, toggle, stop } = useMelodyPlayer()
 
-  const filteredProducts =
-    selectedCategory === null
-      ? products
-      : products.filter((product) => product.category === selectedCategory)
+  const filteredProducts = filterByCategory(selectedCategory)
+
+  const pageCount = Math.ceil(filteredProducts.length / pageSize)
+  const visibleProducts = filteredProducts.slice((page - 1) * pageSize, page * pageSize)
 
   const selectedProduct =
-    filteredProducts.find((product) => product.id === selectedProductId) ?? filteredProducts[0]
+    visibleProducts.find((product) => product.id === selectedProductId) ?? visibleProducts[0]
 
   function selectCategory(category: Category | null) {
-    setSelectedCategory(category)
+    if (category === selectedCategory) return
 
-    const playingProduct = products.find((product) => product.id === playingId)
-    if (category !== null && playingProduct && playingProduct.category !== category) {
-      stop()
-    }
+    setSelectedCategory(category)
+    setPage(1)
+
+    if (playingId === null) return
+
+    const firstPage = filterByCategory(category).slice(0, pageSize)
+    if (!firstPage.some((product) => product.id === playingId)) stop()
+  }
+
+  function goToPage(nextPage: number) {
+    const clamped = Math.min(Math.max(nextPage, 1), pageCount)
+    if (clamped === page) return
+
+    setPage(clamped)
+    setSelectedProductId(undefined)
+    stop()
   }
 
   function selectProduct(product: Product) {
@@ -74,68 +92,112 @@ export function CatalogPage() {
         <section
           id="models"
           aria-labelledby="models-title"
-          className="min-w-0 self-start border-t border-line"
+          className={
+            products.length > 0
+              ? 'min-w-0 self-start border-t border-line md:col-start-2'
+              : 'min-w-0 self-start border-t border-line md:col-span-2'
+          }
         >
           <div className="flex items-baseline justify-between gap-3 pt-4">
             <h2 id="models-title" className="font-display text-2xl tracking-tight sm:text-3xl">
               Коллекция
             </h2>
-            <p className="text-sm text-muted tabular-nums" role="status">
-              {filteredProducts.length} из {products.length}
-            </p>
+            {products.length > 0 && (
+              <p className="text-sm text-muted tabular-nums" role="status">
+                {filteredProducts.length} из {products.length}
+              </p>
+            )}
           </div>
-          <p className="mt-1 mb-2 text-sm leading-relaxed text-muted">
-            Выберите шкатулку или включите её мелодию.
-          </p>
-          <CategoryFilter
-            categories={categories}
-            selected={selectedCategory}
-            onSelect={selectCategory}
-          />
+          {products.length > 0 && (
+            <>
+              {filteredProducts.length > 0 && (
+                <p className="mt-1 mb-2 text-sm leading-relaxed text-muted">
+                  Выберите шкатулку или включите её мелодию.
+                </p>
+              )}
+              <CategoryFilter
+                categories={categories}
+                selected={selectedCategory}
+                onSelect={selectCategory}
+              />
 
-          {filteredProducts.length > 0 ? (
-            <ul aria-label="Шкатулки" className="mt-2 border-t border-line">
-              {filteredProducts.map((product) => {
-                const isPlaying = playingId === product.id
-                const isSelected = selectedProduct?.id === product.id
+              {filteredProducts.length > 0 ? (
+                <>
+                  <ul aria-label="Шкатулки" className="mt-2 border-t border-line">
+                    {visibleProducts.map((product) => {
+                      const isPlaying = playingId === product.id
+                      const isSelected = selectedProduct?.id === product.id
 
-                return (
-                  <li
-                    key={product.id}
-                    data-selected={isSelected}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-line py-1 pr-2 pl-1 data-[selected=true]:bg-plate sm:pr-3 lg:gap-x-3"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => playProduct(product)}
-                      aria-label={`${isPlaying ? 'Остановить' : 'Прослушать'}: ${product.name}`}
-                      data-playing={isPlaying}
-                      className="group grid size-11 place-items-center text-brand"
+                      return (
+                        <li
+                          key={product.id}
+                          data-selected={isSelected}
+                          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-line py-1 pr-2 pl-1 data-[selected=true]:bg-plate sm:pr-3 lg:gap-x-3"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => playProduct(product)}
+                            aria-label={`${isPlaying ? 'Остановить' : 'Прослушать'}: ${product.name}`}
+                            data-playing={isPlaying}
+                            className="group grid size-11 place-items-center text-brand"
+                          >
+                            <span className="grid size-8 place-items-center rounded-full border border-line group-hover:border-brand group-hover:bg-brand group-hover:text-white group-focus-visible:border-brand group-data-[playing=true]:border-brand group-data-[playing=true]:bg-brand group-data-[playing=true]:text-white">
+                              <PlaybackIcon isPlaying={isPlaying} />
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            aria-controls="product-preview"
+                            onClick={() => selectProduct(product)}
+                            className="min-h-11 py-2 text-left text-sm leading-snug hover:text-brand aria-pressed:font-semibold sm:text-base"
+                          >
+                            {product.name.replace(/^Шкатулка «(.+)»$/, '$1')}
+                          </button>
+                          <span className="text-sm whitespace-nowrap tabular-nums">
+                            {product.price.toLocaleString('ru-RU')} ₽
+                          </span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+
+                  {pageCount > 1 && (
+                    <nav
+                      aria-label="Страницы коллекции"
+                      className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3"
                     >
-                      <span className="grid size-8 place-items-center rounded-full border border-line group-hover:border-brand group-hover:bg-brand group-hover:text-white group-focus-visible:border-brand group-data-[playing=true]:border-brand group-data-[playing=true]:bg-brand group-data-[playing=true]:text-white">
-                        <PlaybackIcon isPlaying={isPlaying} />
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      aria-controls="product-preview"
-                      onClick={() => selectProduct(product)}
-                      className="min-h-11 py-2 text-left text-sm leading-snug hover:text-brand aria-pressed:font-semibold sm:text-base"
-                    >
-                      {product.name.replace(/^Шкатулка «(.+)»$/, '$1')}
-                    </button>
-                    <span className="text-sm whitespace-nowrap tabular-nums">
-                      {product.price.toLocaleString('ru-RU')} ₽
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="border-b border-line py-6 text-muted">
-              В этой категории пока нет товаров.
-            </p>
+                      <button
+                        type="button"
+                        onClick={() => goToPage(page - 1)}
+                        aria-disabled={page === 1}
+                        className="min-h-11 border border-line px-3 text-sm font-medium text-brand hover:bg-plate aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
+                      >
+                        Назад
+                      </button>
+                      <p className="text-xs text-muted tabular-nums" role="status">
+                        Страница {page} из {pageCount}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => goToPage(page + 1)}
+                        aria-disabled={page === pageCount}
+                        className="min-h-11 border border-line px-3 text-sm font-medium text-brand hover:bg-plate aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
+                      >
+                        Далее
+                      </button>
+                    </nav>
+                  )}
+                </>
+              ) : (
+                <p className="border-b border-line py-6 text-muted">
+                  В этой категории пока нет товаров.
+                </p>
+              )}
+            </>
+          )}
+          {products.length === 0 && (
+            <p className="border-b border-line py-6 text-muted">В каталоге пока нет шкатулок.</p>
           )}
         </section>
       </div>
