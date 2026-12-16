@@ -1,0 +1,12 @@
+# next
+/.next/
+/vercel/
+
+# dependencies
+/node_modules/
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.pem
+AGENTS.md
