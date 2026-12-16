@@ -8,6 +8,7 @@ export type Product = {
   oldPrice?: number
   category: Category
   soundId: string
+  slug: string
   melody: number[]
   image: string
 }
@@ -28,6 +29,7 @@ export const products: Product[] = [
     oldPrice: 5200,
     category: 'wooden',
     soundId: 'spring-waltz',
+    slug: 'spring-waltz',
     melody: [523.25, 659.25, 783.99, 659.25, 523.25, 659.25, 783.99],
     image: '/images/product-1.jpg',
   },
@@ -38,6 +40,7 @@ export const products: Product[] = [
     price: 6800,
     category: 'metal',
     soundId: 'night-symphony',
+    slug: 'night-symphony',
     melody: [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 261.63],
     image: '/images/product-2.jpg',
   },
@@ -49,6 +52,7 @@ export const products: Product[] = [
     oldPrice: 6100,
     category: 'glass',
     soundId: 'crystal-lights',
+    slug: 'crystal-lights',
     melody: [659.25, 783.99, 987.77, 1174.66, 987.77, 783.99, 659.25],
     image: '/images/product-3.jpg',
   },
@@ -59,6 +63,7 @@ export const products: Product[] = [
     price: 7500,
     category: 'vintage',
     soundId: 'old-friend',
+    slug: 'old-friend',
     melody: [440.0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.0],
     image: '/images/product-4.jpg',
   },
@@ -70,6 +75,7 @@ export const products: Product[] = [
     oldPrice: 4500,
     category: 'wooden',
     soundId: 'forest-song',
+    slug: 'forest-song',
     melody: [349.23, 440.0, 523.25, 440.0, 349.23, 440.0, 523.25],
     image: '/images/product-5.jpg',
   },
@@ -80,6 +86,7 @@ export const products: Product[] = [
     price: 8200,
     category: 'glass',
     soundId: 'stardust',
+    slug: 'stardust',
     melody: [880.0, 1046.5, 1174.66, 1318.51, 1174.66, 1046.5, 880.0],
     image: '/images/product-6.jpg',
   },

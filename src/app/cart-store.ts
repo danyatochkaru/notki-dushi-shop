@@ -10,13 +10,15 @@ type CartItem = {
 
 type CartState = {
   items: CartItem[]
-  addItem: (productId: string, size?: string | null) => void
+  addItem: (productId: string, size?: string | null, qty?: number) => void
 }
 
 export const useCartStore = create<CartState>((set) => ({
   items: [],
-  addItem: (productId, size = null) =>
+  addItem: (productId, size = null, qty = 1) =>
     set((state) => {
+      if (!Number.isSafeInteger(qty) || qty < 1) return state
+
       const existing = state.items.find(
         (item) => item.productId === productId && item.size === size
       )
@@ -24,13 +26,13 @@ export const useCartStore = create<CartState>((set) => ({
       if (existing) {
         return {
           items: state.items.map((item) =>
-            item === existing ? { ...item, qty: item.qty + 1 } : item
+            item === existing ? { ...item, qty: item.qty + qty } : item
           ),
         }
       }
 
       return {
-        items: [...state.items, { productId, size, qty: 1 }],
+        items: [...state.items, { productId, size, qty }],
       }
     }),
 }))

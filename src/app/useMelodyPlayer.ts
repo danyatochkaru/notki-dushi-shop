@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Product } from './catalog-data'
 
+type PlayableProduct = Pick<Product, 'id' | 'melody'>
+
 export function useMelodyPlayer(): {
   playingId: string | null
-  toggle: (product: Product) => void
+  toggle: (product: PlayableProduct) => void
   stop: () => void
 } {
   const [playingId, setPlayingId] = useState<string | null>(null)
@@ -49,7 +51,7 @@ export function useMelodyPlayer(): {
   }, [releasePlayback])
 
   const toggle = useCallback(
-    (product: Product) => {
+    (product: PlayableProduct) => {
       if (playingIdRef.current === product.id) {
         stop()
         return

@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useCartStore } from './cart-store'
 import { categories, type Product } from './catalog-data'
 import { PlaybackIcon } from './PlaybackIcon'
@@ -49,6 +50,13 @@ export function ProductPreview({ product, isPlaying, onToggle }: Props) {
           <p className="mt-2 max-w-[44ch] text-sm leading-relaxed text-muted">
             {product.description}
           </p>
+          <Link
+            href={`/product/${product.slug}`}
+            aria-label={`Подробнее: ${product.name}`}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-brand underline underline-offset-4"
+          >
+            Подробнее о шкатулке
+          </Link>
         </div>
         <button
           type="button"
